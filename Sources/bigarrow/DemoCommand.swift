@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import ArgumentParser
 import BigArrowCore
@@ -47,3 +48,4 @@ struct DemoCommand: ParsableCommand {
         ]
     }
 }
+#endif

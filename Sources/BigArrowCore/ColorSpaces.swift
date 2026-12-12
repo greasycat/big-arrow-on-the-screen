@@ -1,3 +1,4 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
 
 /// The one colour space every bitmap in this project is drawn in.
@@ -9,3 +10,4 @@ public enum ColorSpaces {
         return space
     }
 }
+#endif

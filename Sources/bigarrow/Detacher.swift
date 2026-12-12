@@ -1,5 +1,9 @@
 import BigArrowCore
+#if canImport(Darwin)
 import Darwin
+#else
+import Glibc
+#endif
 import Foundation
 
 /// `--detach`: re-runs the same command without `--detach` in a new session with /dev/null
@@ -10,6 +14,12 @@ struct Detacher {
     static let readyTimeout: TimeInterval = 3
     static let pollInterval: useconds_t = 5_000
     static let snapshotPrefix = "snapshot-"
+    #if canImport(Darwin)
+    static let newSession = Int16(POSIX_SPAWN_SETSID)
+    #else
+    /// glibc's POSIX_SPAWN_SETSID, which it declares only with _GNU_SOURCE, and Swift does not set that.
+    static let newSession: Int16 = 0x80
+    #endif
 
     /// Starts the child and returns its own record of what it drew, which is the truth even if
     /// the screen changed (Dock shown, display added) between the parent's plan and the child's.
@@ -58,8 +68,13 @@ struct Detacher {
     }
 
     static func posixSpawn(_ executable: String, _ arguments: [String]) throws -> Int32 {
+        #if canImport(Darwin)
         var actions: posix_spawn_file_actions_t?
         var attributes: posix_spawnattr_t?
+        #else
+        var actions = posix_spawn_file_actions_t()
+        var attributes = posix_spawnattr_t()
+        #endif
         posix_spawn_file_actions_init(&actions)
         posix_spawnattr_init(&attributes)
         defer {
@@ -69,7 +84,10 @@ struct Detacher {
         posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0)
         posix_spawn_file_actions_addopen(&actions, 1, "/dev/null", O_WRONLY, 0)
         posix_spawn_file_actions_addopen(&actions, 2, "/dev/null", O_WRONLY, 0)
-        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETSID))
+        #if os(Linux)
+        closeInheritedFiles(&actions)
+        #endif
+        posix_spawnattr_setflags(&attributes, Self.newSession)
         let argv = arguments.map { strdup($0) } + [nil]
         defer { argv.forEach { free($0) } }
         var pid: pid_t = 0
@@ -79,6 +97,18 @@ struct Detacher {
         }
         return pid
     }
+
+    #if os(Linux)
+    /// Foundation's Process on Linux leaves the pipes it hands down open across exec, so a child
+    /// could hold its caller's stdout pipe and keep an agent's shell call waiting until the arrow
+    /// ends. Every descriptor above stderr is closed; glibc ignores the one the listing itself used.
+    static func closeInheritedFiles(_ actions: inout posix_spawn_file_actions_t) {
+        let open = (try? FileManager.default.contentsOfDirectory(atPath: "/proc/self/fd")) ?? []
+        for file in open.compactMap(Int32.init) where file > 2 {
+            posix_spawn_file_actions_addclose(&actions, file)
+        }
+    }
+    #endif
 
     /// The child writes its pid file right after the panel is on screen.
     func waitUntilShown(_ pid: Int32) throws {

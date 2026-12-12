@@ -1,3 +1,4 @@
+#if os(macOS)
 import BigArrowCore
 import BigArrowTargeting
 import Foundation
@@ -49,3 +50,4 @@ final class OwnerWatch {
         source.cancel()
     }
 }
+#endif

@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// The sign's outline as the arrow sees it: its rect and its corner radius.
 public struct SignOutline: Equatable, Sendable {

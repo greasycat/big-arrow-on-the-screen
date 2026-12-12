@@ -12,11 +12,20 @@ struct BigArrow: ParsableCommand {
         Peekaboo report). Exit codes: 0 ok, 2 bad input, 3 target unresolvable, 4 permission missing.
         """,
         version: "bigarrow \(BigArrowVersion.current)",
-        subcommands: [
-            PointCommand.self, StartCommand.self, ClearCommand.self, FrontCommand.self, ElementsCommand.self,
-            DoctorCommand.self, DemoCommand.self, InstallSkillCommand.self
-        ]
+        subcommands: subcommands
     )
+
+    #if os(macOS)
+    static let subcommands: [ParsableCommand.Type] = [
+        PointCommand.self, StartCommand.self, ClearCommand.self, FrontCommand.self, ElementsCommand.self,
+        DoctorCommand.self, DemoCommand.self, InstallSkillCommand.self
+    ]
+    #else
+    /// Linux has no element targeting yet, so no `elements`, `doctor` or `demo`.
+    static let subcommands: [ParsableCommand.Type] = [
+        PointCommand.self, StartCommand.self, ClearCommand.self, FrontCommand.self, InstallSkillCommand.self
+    ]
+    #endif
 
     /// Maps every failure onto the documented exit codes; argument errors are bad input (2).
     static func main() {

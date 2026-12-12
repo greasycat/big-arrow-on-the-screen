@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// The flared root where the shaft grows out of the sign, like a speech-bubble tail: two cubic
 /// flanks leave the sign along its edge and run into the shaft's sides parallel to the shaft,
@@ -67,10 +67,10 @@ public struct ArrowRoot: Sendable {
         }
     }
 
-    public var path: CGPath {
+    public var path: ArrowPath {
         let normal = junction.normal
         let flanks = flanks
-        let path = CGMutablePath()
+        var path = ArrowPath()
         path.move(to: flanks[0].onEdge - normal * Self.depth)
         path.addLine(to: flanks[0].onEdge)
         path.addCurve(to: flanks[0].onShaft, control1: flanks[0].nearEdge, control2: flanks[0].nearShaft)

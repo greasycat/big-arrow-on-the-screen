@@ -1,5 +1,5 @@
 import BigArrowCore
-import CoreGraphics
+import Foundation
 import Testing
 
 @Suite("ArrowGeometry")
@@ -35,10 +35,10 @@ struct ArrowGeometryTests {
     func staysInside(direction: ApproachDirection) {
         let planned = layout(at: CGPoint(x: 756, y: 500), from: direction)
         let metrics = ArrowSize.medium.metrics
-        let shaft = planned.arrow.shaftPath.boundingBoxOfPath.insetBy(dx: -metrics.stroke / 2, dy: -metrics.stroke / 2)
+        let shaft = planned.arrow.shaftPath.bounds.insetBy(dx: -metrics.stroke / 2, dy: -metrics.stroke / 2)
         let bounds = display.localBounds
         #expect(bounds.contains(shaft))
-        #expect(bounds.contains(planned.arrow.headPath.boundingBoxOfPath))
+        #expect(bounds.contains(planned.arrow.headPath.bounds))
         #expect(bounds.contains(planned.signRect))
         #expect(planned.direction == direction)
     }
@@ -151,7 +151,7 @@ struct ArrowShapeTests {
         let arrow = plan(shape, from: direction).arrow
         #expect(arrow.tip.distance(to: CGPoint(x: 756, y: 500)) <= 0.5)
         #expect((arrow.shaftEnd - arrow.control).normalized.dot(arrow.direction) > 0.9999)
-        #expect(display.localBounds.contains(arrow.shaftPath.boundingBoxOfPath))
+        #expect(display.localBounds.contains(arrow.shaftPath.bounds))
     }
 
     @Test("A straight shaft is a straight line from the sign to the head", arguments: ApproachDirection.allCases)

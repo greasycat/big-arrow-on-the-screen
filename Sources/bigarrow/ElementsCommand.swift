@@ -1,3 +1,4 @@
+#if os(macOS)
 import ArgumentParser
 import BigArrowCore
 import BigArrowOverlay
@@ -49,3 +50,4 @@ struct ElementsCommand: ParsableCommand {
         return node.texts.contains { $0.contains(match.lowercased()) }
     }
 }
+#endif

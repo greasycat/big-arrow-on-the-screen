@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// Reads targets out of Peekaboo JSON. No build-time dependency on Peekaboo.

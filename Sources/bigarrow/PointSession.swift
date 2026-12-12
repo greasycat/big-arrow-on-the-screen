@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import BigArrowCore
 import BigArrowOverlay
@@ -188,3 +189,4 @@ final class PointSession {
         }
     }
 }
+#endif

@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// An SVG `d` attribute with M L H V A Z, absolute and relative, repeated parameters allowed.
@@ -22,12 +21,12 @@ struct PathData {
         return result
     }
 
-    mutating func append(to path: CGMutablePath) throws {
+    mutating func append(to path: inout ArrowPath) throws {
         while let command = scanner.command() {
             let relative = command.lowercased() == command
             var name = command.uppercased()
             repeat {
-                try step(name, relative: relative, path: path)
+                try step(name, relative: relative, path: &path)
                 // Pairs after a moveto are implicit linetos.
                 if name == "M" { name = "L" }
             } while name != "Z" && scanner.hasNumber
@@ -35,7 +34,7 @@ struct PathData {
         guard scanner.atEnd else { throw SVGPath.Unsupported(description: "unexpected path data at '\(scanner.rest)'") }
     }
 
-    private mutating func step(_ command: String, relative: Bool, path: CGMutablePath) throws {
+    private mutating func step(_ command: String, relative: Bool, path: inout ArrowPath) throws {
         let origin = relative ? current : .zero
         switch command {
         case "M":
@@ -45,19 +44,19 @@ struct PathData {
         case "L": current = try scanner.point() + origin; path.addLine(to: current)
         case "H": current.x = try scanner.number() + origin.x; path.addLine(to: current)
         case "V": current.y = try scanner.number() + origin.y; path.addLine(to: current)
-        case "A": try arc(origin: origin, path: path)
+        case "A": try arc(origin: origin, path: &path)
         case "Z": path.closeSubpath(); current = start
         default: throw SVGPath.Unsupported(description: "SVG path command '\(command)' is not supported")
         }
     }
 
-    private mutating func arc(origin: CGPoint, path: CGMutablePath) throws {
+    private mutating func arc(origin: CGPoint, path: inout ArrowPath) throws {
         let radii = try scanner.point()
         let rotation = try scanner.number() * .pi / 180
         let large = try scanner.flag()
         let sweep = try scanner.flag()
         let end = try scanner.point() + origin
-        Arc(from: current, to: end, radii: radii, rotation: rotation).add(to: path, large: large, sweep: sweep)
+        Arc(from: current, to: end, radii: radii, rotation: rotation).add(to: &path, large: large, sweep: sweep)
         current = end
     }
 }
@@ -69,7 +68,7 @@ struct Arc {
     let radii: CGPoint
     let rotation: CGFloat
 
-    func add(to path: CGMutablePath, large: Bool, sweep: Bool) {
+    func add(to path: inout ArrowPath, large: Bool, sweep: Bool) {
         var (rx, ry) = (abs(radii.x), abs(radii.y))
         guard from != to else { return }
         guard rx > 0, ry > 0 else { path.addLine(to: to); return }
@@ -88,13 +87,14 @@ struct Arc {
         )
         if !sweep, delta > 0 { delta -= 2 * .pi }
         if sweep, delta < 0 { delta += 2 * .pi }
-        let transform = CGAffineTransform(
-            translationX: cosine * centre.x - sine * centre.y + (from.x + to.x) / 2,
-            y: sine * centre.x + cosine * centre.y + (from.y + to.y) / 2
-        ).rotated(by: rotation).scaledBy(x: rx, y: ry)
-        path.addArc(
-            center: .zero, radius: 1, startAngle: startAngle, endAngle: startAngle + delta, clockwise: delta < 0, transform: transform
+        let ellipseCentre = CGPoint(
+            x: cosine * centre.x - sine * centre.y + (from.x + to.x) / 2, y: sine * centre.x + cosine * centre.y + (from.y + to.y) / 2
         )
+        // Unit circle to ellipse: scale by the radii, rotate, move to the centre.
+        path.addUnitArc(from: startAngle, sweep: delta) { unit in
+            let scaled = CGPoint(x: unit.x * rx, y: unit.y * ry)
+            return ellipseCentre + CGPoint(x: cosine * scaled.x - sine * scaled.y, y: sine * scaled.x + cosine * scaled.y)
+        }
     }
 
     static func angle(_ u: CGPoint, _ v: CGPoint) -> CGFloat {

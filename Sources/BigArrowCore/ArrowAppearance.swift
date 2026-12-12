@@ -1,5 +1,4 @@
 import Foundation
-import CoreGraphics
 
 /// S, M, L presets. Everything that scales with size lives here, nowhere else.
 public enum ArrowSize: String, CaseIterable, Sendable, Codable {
@@ -106,10 +105,6 @@ public struct ArrowColor: Equatable, Sendable, Codable {
         )
     }
 
-    public var cgColor: CGColor {
-        CGColor(srgbRed: red, green: green, blue: blue, alpha: 1)
-    }
-
     /// Rec. 709 luma of the sRGB values, good enough to pick a readable contrast colour.
     public var luminance: CGFloat { 0.2126 * red + 0.7152 * green + 0.0722 * blue }
 
@@ -149,3 +144,13 @@ public enum SignCorners: String, CaseIterable, Sendable, Codable {
         return corners
     }
 }
+
+#if canImport(CoreGraphics)
+import CoreGraphics
+
+extension ArrowColor {
+    public var cgColor: CGColor {
+        CGColor(srgbRed: red, green: green, blue: blue, alpha: 1)
+    }
+}
+#endif

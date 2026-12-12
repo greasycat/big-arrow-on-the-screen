@@ -27,7 +27,7 @@ struct ClickRegion {
         self.copyButtons = copyButtons.map { $0.offsetBy(dx: sign.minX, dy: sign.minY) }
         let metrics = layout.size.metrics
         let path = CGMutablePath()
-        path.addPath(layout.arrow.shaftPath, transform: flip)
+        path.addPath(layout.arrow.shaftPath.cgPath, transform: flip)
         shaft = path.copy(strokingWithWidth: metrics.stroke + Self.shaftSlop, lineCap: .round, lineJoin: .round, miterLimit: 1)
         tip = layout.arrow.tip.applying(flip)
         tipClearance = metrics.headLength + Self.tipMargin

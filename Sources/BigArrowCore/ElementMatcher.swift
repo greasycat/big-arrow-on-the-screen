@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// The attributes of one Accessibility element that matching needs. Codable so a live

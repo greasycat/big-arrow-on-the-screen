@@ -1,6 +1,5 @@
 import ArgumentParser
 import BigArrowCore
-import BigArrowOverlay
 
 /// How `point` and `start` differ: `start` runs in the background and stays until `stop` (at most 300 s by default).
 enum PointMode {

@@ -1,5 +1,5 @@
 import BigArrowCore
-import CoreGraphics
+import Foundation
 import Testing
 
 @Suite("Copy values in the sign")
@@ -31,7 +31,7 @@ struct SignTextTests {
 struct SVGPathTests {
     @Test("Feather's copy icon spans its two squares, x and y from 2 to 22")
     func copyBounds() {
-        let box = FeatherIcon.copy.path.boundingBoxOfPath
+        let box = FeatherIcon.copy.path.bounds
         #expect(abs(box.minX - 2) < 0.01 && abs(box.minY - 2) < 0.01)
         #expect(abs(box.maxX - 22) < 0.01 && abs(box.maxY - 22) < 0.01)
     }
@@ -39,23 +39,29 @@ struct SVGPathTests {
     @Test("The arc corner of the back square stays inside its 2-unit radius")
     func arcCorner() throws {
         let corner = try SVGPath.icon(#"<path d="M4 2a2 2 0 0 0-2 2"></path>"#)
-        let box = corner.boundingBoxOfPath
+        let box = corner.bounds
         #expect(abs(box.minX - 2) < 0.01 && abs(box.maxX - 4) < 0.01)
         #expect(abs(box.minY - 2) < 0.01 && abs(box.maxY - 4) < 0.01)
         // The quarter circle bulges towards the top-left corner (2,2), the midpoint lies on the circle around (4,4).
         let mid = CGPoint(x: 4 - 2 / 2.0.squareRoot(), y: 4 - 2 / 2.0.squareRoot())
-        #expect(corner.copy(strokingWithWidth: 0.05, lineCap: .butt, lineJoin: .miter, miterLimit: 1).contains(mid))
+        guard case .cubic(_, let control1, let control2) = corner.elements.last else {
+            Issue.record("the arc is not one cubic curve: \(corner.elements)")
+            return
+        }
+        let start = CGPoint(x: 4, y: 2), end = CGPoint(x: 2, y: 4)
+        let halfway = (start + control1 * 3 + control2 * 3 + end) * 0.125
+        #expect(halfway.distance(to: mid) < 0.01)
     }
 
     @Test("The check is the polyline 20,6 to 9,17 to 4,12")
     func checkBounds() {
-        #expect(FeatherIcon.check.path.boundingBoxOfPath == CGRect(x: 4, y: 6, width: 16, height: 11))
+        #expect(FeatherIcon.check.path.bounds == CGRect(x: 4, y: 6, width: 16, height: 11))
     }
 
     @Test("Implicit linetos, relative commands and packed numbers")
     func packed() throws {
         let path = try SVGPath.icon(#"<path d="m1 1 2 0-1.5.5V4h-.5z"></path>"#)
-        #expect(path.boundingBoxOfPath == CGRect(x: 1, y: 1, width: 2, height: 3))
+        #expect(path.bounds == CGRect(x: 1, y: 1, width: 2, height: 3))
     }
 
     @Test("Unsupported commands and elements fail loudly", arguments: [

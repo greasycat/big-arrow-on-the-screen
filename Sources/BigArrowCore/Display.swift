@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// One display in global top-left logical points (origin = top-left of the primary display).
 public struct Display: Equatable, Sendable, Codable {

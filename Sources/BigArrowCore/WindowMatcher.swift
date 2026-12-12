@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// A running application as `NSWorkspace` reports it.

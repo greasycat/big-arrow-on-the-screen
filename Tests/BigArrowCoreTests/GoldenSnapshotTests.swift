@@ -1,3 +1,4 @@
+#if canImport(CoreGraphics) && canImport(ImageIO)
 import BigArrowCore
 import CoreGraphics
 import Foundation
@@ -48,12 +49,12 @@ struct GoldenSnapshotTests {
         context.setStrokeColor(color)
         context.setLineWidth(ArrowSize.medium.metrics.stroke)
         context.setLineCap(.round)
-        context.addPath(layout.arrow.shaftPath)
+        context.addPath(layout.arrow.shaftPath.cgPath)
         context.strokePath()
         context.setFillColor(color)
-        context.addPath(layout.arrow.headPath)
+        context.addPath(layout.arrow.headPath.cgPath)
         context.fillPath()
-        context.addPath(layout.arrow.root.path)
+        context.addPath(layout.arrow.root.path.cgPath)
         context.fillPath()
         context.fill(layout.signRect)
         return try #require(context.makeImage())
@@ -90,3 +91,4 @@ struct GoldenSnapshotTests {
         try #require(CGImageDestinationFinalize(destination))
     }
 }
+#endif

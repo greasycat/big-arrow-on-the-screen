@@ -1,0 +1,21 @@
+[
+  {"address": "0x1a", "mapped": true, "hidden": false, "at": [2, 30], "size": [2556, 1408],
+   "workspace": {"id": 6, "name": "6"}, "floating": false, "fullscreen": 0, "monitor": 1, "pid": 100,
+   "class": "firefox", "initialClass": "firefox", "title": "Example Domain — Mozilla Firefox", "focusHistoryID": 0},
+  {"address": "0x2b", "mapped": true, "hidden": false, "at": [2, 1470], "size": [2556, 1408],
+   "workspace": {"id": 2, "name": "2"}, "floating": false, "fullscreen": 0, "monitor": 2, "pid": 200,
+   "class": "kitty", "initialClass": "kitty", "title": "~", "focusHistoryID": 2},
+  {"address": "0x3c", "mapped": true, "hidden": false, "at": [900, 1800], "size": [400, 500],
+   "workspace": {"id": 2, "name": "2"}, "floating": true, "fullscreen": 0, "monitor": 2, "pid": 300,
+   "class": "org.gnome.Calculator", "initialClass": "org.gnome.Calculator", "title": "Calculator", "focusHistoryID": 1},
+  {"address": "0x4d", "mapped": true, "hidden": false, "at": [2, 1470], "size": [2556, 1408],
+   "workspace": {"id": 3, "name": "3"}, "floating": false, "fullscreen": 0, "monitor": 2, "pid": 400,
+   "class": "com.microsoft.VSCode", "initialClass": "com.microsoft.VSCode", "title": "README.md - Visual Studio Code",
+   "focusHistoryID": 3},
+  {"address": "0x5e", "mapped": true, "hidden": false, "at": [500, 1600], "size": [1200, 600],
+   "workspace": {"id": -98, "name": "special:scratch"}, "floating": true, "fullscreen": 0, "monitor": 2, "pid": 201,
+   "class": "kitty", "initialClass": "kitty", "title": "scratch", "focusHistoryID": 4},
+  {"address": "0x6f", "mapped": true, "hidden": true, "at": [2, 1470], "size": [1200, 700],
+   "workspace": {"id": 2, "name": "2"}, "floating": false, "fullscreen": 0, "monitor": 2, "pid": 500,
+   "class": "pavucontrol", "initialClass": "pavucontrol", "title": "Volume Control", "focusHistoryID": 5}
+]

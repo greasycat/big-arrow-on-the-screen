@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// Icons from Feather (https://feathericons.com, MIT, Copyright (c) 2013-2023 Cole Bemis; licence
 /// in THIRD_PARTY_NOTICES.md). The inner SVG of `feather-icons@4.29.2` `dist/icons/<name>.svg`,
@@ -21,7 +21,7 @@ public enum FeatherIcon: String, CaseIterable, Sendable {
     }
 
     /// The outline in viewBox units, y down as in SVG. The source is fixed, so a failure is a bug here.
-    public var path: CGPath {
+    public var path: ArrowPath {
         do {
             return try SVGPath.icon(svg)
         } catch {

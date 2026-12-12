@@ -66,7 +66,7 @@ struct SignAndClickTests {
         #expect(!region.contains(CGPoint(x: 300, y: 250).applying(flip)))
         #expect(!region.contains(layout.arrow.tip.applying(flip)))
         #expect(!region.contains(CGPoint(x: 1400, y: 60)))
-        let shaftMiddle = layout.arrow.shaftPath.boundingBoxOfPath.center.applying(flip)
+        let shaftMiddle = layout.arrow.shaftPath.bounds.center.applying(flip)
         let onShaft = (0..<40).contains { step in
             region.contains(CGPoint(x: shaftMiddle.x + CGFloat(step - 20) * 3, y: shaftMiddle.y))
         }

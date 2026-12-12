@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// `--shape spiral`: the shaft leaves the sign, runs once around it on a loop that widens as it
 /// goes, so the loop never touches itself, and then curves to the target. The loop turns the way

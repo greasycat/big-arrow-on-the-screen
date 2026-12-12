@@ -1,5 +1,5 @@
 import BigArrowCore
-import CoreGraphics
+import Foundation
 import Testing
 
 @Suite("Parsing")

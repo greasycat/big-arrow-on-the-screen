@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// Pure conversion between the input space (global top-left points, what Accessibility,
 /// CGWindowList, Peekaboo and screenshots-in-points report) and AppKit's bottom-left space.

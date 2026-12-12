@@ -1,3 +1,4 @@
+#if os(macOS)
 import ArgumentParser
 import BigArrowCore
 import BigArrowOverlay
@@ -35,3 +36,4 @@ struct FrontCommand: ParsableCommand {
         }
     }
 }
+#endif

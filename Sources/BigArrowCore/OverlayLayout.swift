@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// The mark drawn on the target itself, besides the arrow.
 public enum TargetMark: Equatable, Sendable {

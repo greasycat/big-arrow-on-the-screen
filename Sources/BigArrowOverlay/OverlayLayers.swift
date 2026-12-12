@@ -35,9 +35,9 @@ struct OverlayLayers {
         let height = layout.display.frame.height
         let bounds = CGRect(origin: .zero, size: layout.display.frame.size)
         flip = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: height)
-        let (shaft, head) = (Self.transformed(layout.arrow.shaftPath, flip), Self.transformed(layout.arrow.headPath, flip))
+        let (shaft, head) = (Self.transformed(layout.arrow.shaftPath.cgPath, flip), Self.transformed(layout.arrow.headPath.cgPath, flip))
         let stroke = layout.size.metrics.stroke
-        let rootPath = Self.transformed(layout.arrow.root.path, flip)
+        let rootPath = Self.transformed(layout.arrow.root.path.cgPath, flip)
         let shaftBorders = Self.borders(appearance) { Self.stroked(shaft, color: $0, width: stroke + $1) }
         let headBorders = Self.borders(appearance) { Self.filled(head, color: $0, outline: $1) }
         let rootBorders = Self.borders(appearance) { Self.filled(rootPath, color: $0, outline: $1) }

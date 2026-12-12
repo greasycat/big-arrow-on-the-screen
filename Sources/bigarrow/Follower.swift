@@ -1,3 +1,4 @@
+#if os(macOS)
 import BigArrowCore
 import BigArrowOverlay
 import Foundation
@@ -58,3 +59,4 @@ final class Follower {
         return old.rect?.size != new.rect?.size
     }
 }
+#endif

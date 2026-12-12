@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// Small vector helpers on CGPoint, used by the pure geometry code.
 extension CGPoint {
@@ -35,6 +35,12 @@ extension CGPoint {
 
 extension CGRect {
     public var center: CGPoint { CGPoint(x: midX, y: midY) }
+
+    /// `rect` lies inside, edges compared directly like Core Graphics does. Foundation on Linux
+    /// compares a union for equality instead, which rounding breaks for rects that share an edge.
+    public func encloses(_ rect: CGRect) -> Bool {
+        rect.minX >= minX && rect.maxX <= maxX && rect.minY >= minY && rect.maxY <= maxY
+    }
 
     /// Moves the rect the minimum distance needed to lie inside `bounds`.
     public func clamped(into bounds: CGRect) -> CGRect {

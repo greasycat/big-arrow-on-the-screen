@@ -69,7 +69,7 @@ struct CopyChip {
     func drawIcon(_ icon: FeatherIcon, in context: CGContext, at origin: CGPoint) {
         let unit = iconSize / FeatherIcon.viewBox
         var transform = CGAffineTransform(translationX: origin.x, y: origin.y + iconSize).scaledBy(x: unit, y: -unit)
-        guard let path = icon.path.copy(using: &transform) else { return }
+        guard let path = icon.path.cgPath.copy(using: &transform) else { return }
         context.addPath(path)
         context.setStrokeColor(appearance.color.cgColor)
         context.setLineWidth(FeatherIcon.strokeWidth * unit * 1.15)

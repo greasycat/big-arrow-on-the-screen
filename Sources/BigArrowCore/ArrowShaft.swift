@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// The shape of the shaft between sign and head.
@@ -25,8 +24,8 @@ public enum ShaftLine: Sendable {
     case curve(QuadCurve)
     case polyline([CGPoint])
 
-    public var path: CGPath {
-        let path = CGMutablePath()
+    public var path: ArrowPath {
+        var path = ArrowPath()
         switch self {
         case .curve(let curve):
             path.move(to: curve.start)

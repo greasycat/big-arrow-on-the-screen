@@ -1,7 +1,11 @@
 import BigArrowCore
+import Foundation
+#if os(macOS)
 import BigArrowOverlay
 import BigArrowTargeting
-import Foundation
+#else
+import BigArrowHyprland
+#endif
 
 /// The one target `point` was asked for, before resolution.
 enum TargetSpec {
@@ -31,11 +35,11 @@ enum TargetSpec {
             let origin = try Self.global(rect.origin, display: display, screens: screens)
             return ResolvedTarget(shape: .rect(CGRect(origin: origin, size: rect.size)), source: "rect")
         case .mouse:
-            return ResolvedTarget(shape: .point(ScreenReader.mouseLocation()), source: "mouse")
+            return ResolvedTarget(shape: .point(try Self.mouseLocation()), source: "mouse")
         case .window(let query, let anchor):
-            return try WindowTarget.resolve(query, anchor: anchor, screens: screens)
+            return try Self.window(query, anchor: anchor, screens: screens)
         case .element(let query, let app):
-            return try ElementTarget.resolve(query, app: app, screens: screens)
+            return try Self.element(query, app: app, screens: screens)
         case .peekabooElement(let id, let snapshot):
             return try PeekabooAdapter.element(id: id, snapshot: snapshot)
         case .peekabooWindow(let index, let list):
@@ -56,3 +60,37 @@ enum TargetSpec {
         return global
     }
 }
+
+/// Where the pointer, windows and UI elements come from on this platform.
+#if os(macOS)
+extension TargetSpec {
+    @MainActor
+    static func mouseLocation() throws -> CGPoint {
+        ScreenReader.mouseLocation()
+    }
+
+    @MainActor
+    static func window(_ query: WindowQuery, anchor: WindowAnchor, screens: ScreenSpace) throws -> ResolvedTarget {
+        try WindowTarget.resolve(query, anchor: anchor, screens: screens)
+    }
+
+    @MainActor
+    static func element(_ query: ElementQuery, app: String?, screens: ScreenSpace) throws -> ResolvedTarget {
+        try ElementTarget.resolve(query, app: app, screens: screens)
+    }
+}
+#else
+extension TargetSpec {
+    static func mouseLocation() throws -> CGPoint {
+        try Hyprland.cursor()
+    }
+
+    static func window(_ query: WindowQuery, anchor: WindowAnchor, screens: ScreenSpace) throws -> ResolvedTarget {
+        try HyprlandWindows.resolve(query, anchor: anchor, screens: screens)
+    }
+
+    static func element(_ query: ElementQuery, app: String?, screens: ScreenSpace) throws -> ResolvedTarget {
+        throw BigArrowError.badInput("--element is not supported on Linux yet, use --at or --rect")
+    }
+}
+#endif

@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// Reads the small SVG subset icon sets like Feather use: `<path d>` with M L H V A Z (absolute
@@ -10,36 +9,36 @@ public enum SVGPath {
     }
 
     /// One path in SVG user units (y down), from an icon's inner SVG elements.
-    public static func icon(_ elements: String) throws -> CGPath {
-        let path = CGMutablePath()
+    public static func icon(_ elements: String) throws -> ArrowPath {
+        var path = ArrowPath()
         let pattern = try NSRegularExpression(pattern: #"<(\w+)\s([^>]*?)/?>"#)
         let range = NSRange(elements.startIndex..., in: elements)
         for match in pattern.matches(in: elements, range: range) {
-            try add(group(1, of: match, in: elements), attributes(group(2, of: match, in: elements)), to: path)
+            try add(group(1, of: match, in: elements), attributes(group(2, of: match, in: elements)), to: &path)
         }
         guard !path.isEmpty else { throw Unsupported(description: "no SVG elements in '\(elements)'") }
         return path
     }
 
-    static func add(_ name: String, _ attributes: [String: String], to path: CGMutablePath) throws {
+    static func add(_ name: String, _ attributes: [String: String], to path: inout ArrowPath) throws {
         switch name {
         case "path":
             var data = PathData(try attribute("d", attributes))
-            try data.append(to: path)
-        case "rect": try addRect(attributes, to: path)
-        case "polyline": try addPolyline(attributes, to: path)
+            try data.append(to: &path)
+        case "rect": try addRect(attributes, to: &path)
+        case "polyline": try addPolyline(attributes, to: &path)
         default: throw Unsupported(description: "SVG element <\(name)> is not supported")
         }
     }
 
-    static func addRect(_ attributes: [String: String], to path: CGMutablePath) throws {
+    static func addRect(_ attributes: [String: String], to path: inout ArrowPath) throws {
         let numbers = try ["x", "y", "width", "height"].map { try number(attribute($0, attributes)) }
         let radius = try attributes["rx"].map(number) ?? 0
         let rect = CGRect(x: numbers[0], y: numbers[1], width: numbers[2], height: numbers[3])
-        path.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
+        path.addRoundedRect(rect, radius: radius)
     }
 
-    static func addPolyline(_ attributes: [String: String], to path: CGMutablePath) throws {
+    static func addPolyline(_ attributes: [String: String], to path: inout ArrowPath) throws {
         let numbers = try PathData.numbers(attribute("points", attributes))
         guard numbers.count >= 4, numbers.count.isMultiple(of: 2) else {
             throw Unsupported(description: "polyline needs pairs of numbers")

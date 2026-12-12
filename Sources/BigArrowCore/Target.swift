@@ -1,5 +1,4 @@
 import Foundation
-import CoreGraphics
 
 /// What the arrow points at, in global top-left points.
 public enum TargetShape: Equatable, Sendable {

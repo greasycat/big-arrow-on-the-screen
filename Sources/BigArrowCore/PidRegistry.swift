@@ -1,4 +1,8 @@
+#if canImport(Darwin)
 import Darwin
+#else
+import Glibc
+#endif
 import Foundation
 
 /// One live arrow, written to `$TMPDIR/bigarrow/<pid>.json` while it is shown.
@@ -81,10 +85,18 @@ public struct PidRegistry: Sendable {
 
     /// The pid exists and still runs a `bigarrow` executable.
     public static func isAlive(_ pid: Int32) -> Bool {
-        guard isProcessAlive(pid) else { return false }
+        isProcessAlive(pid) && name(of: pid) == processName
+    }
+
+    static func name(of pid: Int32) -> String? {
+        #if canImport(Darwin)
         var buffer = [UInt8](repeating: 0, count: 256)
         let length = proc_name(pid, &buffer, UInt32(buffer.count))
-        guard length > 0 else { return false }
-        return String(bytes: buffer.prefix(Int(length)), encoding: .utf8) == processName
+        guard length > 0 else { return nil }
+        return String(bytes: buffer.prefix(Int(length)), encoding: .utf8)
+        #else
+        let comm = try? String(contentsOfFile: "/proc/\(pid)/comm", encoding: .utf8)
+        return comm?.trimmingCharacters(in: .newlines)
+        #endif
     }
 }

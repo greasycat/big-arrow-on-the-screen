@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// Where the sign sits relative to the target. The arrow approaches from that side.
 public enum ApproachDirection: String, CaseIterable, Sendable, Codable {
@@ -127,7 +127,7 @@ public enum Placement {
             for scale in reachScales {
                 let rect = signRect(size: size, keepOut: keepOut, direction: direction, reach: reach * scale)
                 let overlap = situation.overlap(rect)
-                guard usable.contains(rect), !rect.intersects(keepOut),
+                guard usable.encloses(rect), !rect.intersects(keepOut),
                       situation.policy == .minimizeOverlap || overlap == 0 else { continue }
                 let score = clearance(of: rect, in: usable) - abs(scale - 1) * Self.shortcutPenalty - CGFloat(rank) * 4
                     - overlap * Self.overlapPenalty

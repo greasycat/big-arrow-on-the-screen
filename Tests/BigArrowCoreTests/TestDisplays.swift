@@ -1,5 +1,5 @@
 import BigArrowCore
-import CoreGraphics
+import Foundation
 
 /// The real display geometry of the Mac this project was planned on (2026-10-08):
 /// built-in 1512x982@2x, two 1920x1080@1x to the right, 98 pt higher.

@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import ArgumentParser
 import BigArrowCore
@@ -67,3 +68,4 @@ enum DoctorText {
 
     static func mark(_ granted: Bool) -> String { granted ? "granted" : "missing" }
 }
+#endif

@@ -1,5 +1,5 @@
 import BigArrowCore
-import CoreGraphics
+import Foundation
 import Testing
 
 /// Recorded on 2026-10-08 from the live window server and from Calculator's Accessibility tree.

@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// The arrow from the sign to the target: a flared root, a curved shaft and a notched head.
 /// Display-local top-left points, no AppKit.
@@ -66,10 +66,10 @@ public struct ArrowGeometry: Sendable {
         self.root = ArrowRoot(junction: junction, shaft: firstLeg, stroke: metrics.stroke)
     }
 
-    public var shaftPath: CGPath { shaft.path }
+    public var shaftPath: ArrowPath { shaft.path }
 
-    public var headPath: CGPath {
-        let path = CGMutablePath()
+    public var headPath: ArrowPath {
+        var path = ArrowPath()
         path.addLines(between: headPoints)
         path.closeSubpath()
         return path

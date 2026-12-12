@@ -34,7 +34,7 @@ public enum PNGExporter {
 
     /// Union of sign, arrow and mark in display-local top-left points.
     static func cropRect(_ layout: OverlayLayout) -> CGRect {
-        var rect = layout.signRect.union(layout.arrow.shaftPath.boundingBoxOfPath).union(layout.arrow.headPath.boundingBoxOfPath)
+        var rect = layout.signRect.union(layout.arrow.shaftPath.bounds).union(layout.arrow.headPath.bounds)
         switch layout.mark {
         case .none: break
         case .box(let box): rect = rect.union(box)
